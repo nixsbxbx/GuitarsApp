@@ -84,6 +84,19 @@ db.forEach(guitar => {
     divContainer.appendChild(createDiv(guitar))
 })
 
+const obtieneCarrito = () => {
+    const carritoStorage = localStorage.getItem('carrito')
+    if(carritoStorage){
+        carrito = JSON.parse(carritoStorage)
+    } else {
+        carrito = []
+    }
+}
+
+const guardaCarrito = () => {
+    localStorage.setItem('carrito', JSON.stringify(carrito))
+}
+
 const carritoClicked = (e) => {
     if(e.target.classList.contains('btn')){
         const btn = e.target.innerText  
@@ -125,7 +138,9 @@ const cardClicked = (e) => {
     }
 }
 
+obtieneCarrito()
 createCart(carrito)
 
 divContainer.addEventListener('click', cardClicked)
 carritoContainer.addEventListener('click', carritoClicked)
+buttonVai.addEventListener('click', cardClicked)
