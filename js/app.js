@@ -2,6 +2,7 @@ import { db } from './guitarras.js';
 //Utilizando iteradores
 const divContainer = document.querySelector('main div')
 const carritoContainer = document.querySelector('#carrito')
+const buttonVai = document.querySelector('#button-vai')
 
 let carrito = []
 
@@ -106,14 +107,19 @@ const carritoClicked = (e) => {
         const idxCarrito = carrito
             .findIndex(g => g.id === Number(idCarrito))
         if(btn === '-'){
-            carrito[idxCarrito].cantidad--
+            if(carrito[idxCarrito].cantidad > 1){
+                carrito[idxCarrito].cantidad--
+            }
         }else if(btn === '+'){
+            if(carrito[idxCarrito].cantidad < 10){
             carrito[idxCarrito].cantidad++
+            }
         }else if(btn === 'X'){
-            carrito = carrito.filter(g => g.id !== Number(idCarrito))
-        } else if(btn === 'VACIAR CARRITO'){
+            carrito = carrito.filter( g => g.id !== Number (idCarrito))
+        }else if(btn === "VACIAR CARRITO"){
             carrito = []
         }
+        guardaCarrito()
         createCart(carrito)
     }
 }
@@ -132,11 +138,13 @@ const cardClicked = (e) => {
                 cantidad: 1
             })
         }else{
+            if(carrito[idxGuitar].cantidad < 10)
             carrito[idxGuitar].cantidad++
         }
         createCart(carrito)
     }
 }
+
 
 obtieneCarrito()
 createCart(carrito)
