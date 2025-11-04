@@ -1,7 +1,9 @@
 import { db } from './guitarras.js';
 //Utilizando iteradores
 const divContainer = document.querySelector('main div')
-const carrito = []
+const carritoContainer = document.querySelector('#carrito')
+
+let carrito = []
 
 const createDiv = (guitar) => {
     const div = document.createElement('div')
@@ -23,9 +25,85 @@ const createDiv = (guitar) => {
     return div
 }
 
+const createCart = (carrito) => {
+    const p = '<p class="text-center">El carrito esta vacio</p>'
+    let total = 0
+    let html = `<table class="w-100 table">
+                                <thead>
+                                    <tr>
+                                        <th>Imagen</th>
+                                        <th>Nombre</th>
+                                        <th>Precio</th>
+                                        <th>Cantidad</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody>`
+    carrito.forEach(g => {
+        total += g.precio * g.cantidad
+        html += `<tr data-id="${ g.id }">
+                                        <td>
+                                            <img class="img-fluid" src="./img/${ g.imagen}.jpg" alt="imagen guitarra">
+                                        </td>
+                                        <td>${ g.nombre}</td>
+                                        <td class="fw-bold">
+                                                $${ g.precio}
+                                        </td>
+                                        <td class="flex align-items-start gap-4">
+                                            <button
+                                                type="button"
+                                                class="btn btn-dark"
+                                            >-</button>
+                                                ${ g.cantidad }
+                                            <button
+                                                type="button"
+                                                class="btn btn-dark"
+                                            >+</button>
+                                        </td>
+                                        <td>
+                                            <button
+                                                class="btn btn-danger"
+                                                type="button"
+                                            >X</button>
+                                        </td>
+                </tr>`
+        })
+        html += `</tbody>
+                            </table>
+
+                            <p class="text-end">Total pagar: <span class="fw-bold">${ total }</span></p>
+                            <button class="btn btn-dark w-100 mt-3 p-2">Vaciar Carrito</button>`
+    if(carrito.length === 0){
+        carritoContainer.innerHTML = p
+    }else{
+        carritoContainer.innerHTML = html
+    }
+}
+
 db.forEach(guitar => {
     divContainer.appendChild(createDiv(guitar))
 })
+
+const carritoClicked = (e) => {
+    if(e.target.classList.contains('btn')){
+        const btn = e.target.innerText  
+        const idCarrito = e.target
+            .parentElement
+            .parentElement.getAttribute('data-id')
+        const idxCarrito = carrito
+            .findIndex(g => g.id === Number(idCarrito))
+        if(btn === '-'){
+            carrito[idxCarrito].cantidad--
+        }else if(btn === '+'){
+            carrito[idxCarrito].cantidad++
+        }else if(btn === 'X'){
+            carrito = carrito.filter(g => g.id !== Number(idCarrito))
+        } else if(btn === 'VACIAR CARRITO'){
+            carrito = []
+        }
+        createCart(carrito)
+    }
+}
 
 const cardClicked = (e) => {
     if(e.target.classList.contains('btn')){
@@ -34,19 +112,20 @@ const cardClicked = (e) => {
         //const indexdb = db.findIndex(guitar => guitar.id === Number(idGuitar))
         //Si la guitarra ya existe incrementamos cantidad en 1
         //En caso de que no agregamos una nueva
-        if(!carrito.some( g => g.id === idGuitar)){
-            carrito.push({
+        const idxGuitar = carrito.findIndex(g => g.id === idGuitar)
+        if(idxGuitar === -1){
+        carrito.push({
                 ...db[idGuitar - 1],
                 cantidad: 1
             })
         }else{
-            const idCarrito = carrito
-            .findIndex(g => g.id === idGuitar)
-            const currentGuitar =carrito[idCarrito]
-            currentGuitar.cantidad++
+            carrito[idxGuitar].cantidad++
         }
-        console.log(carrito)
+        createCart(carrito)
     }
 }
 
+createCart(carrito)
+
 divContainer.addEventListener('click', cardClicked)
+carritoContainer.addEventListener('click', carritoClicked)
